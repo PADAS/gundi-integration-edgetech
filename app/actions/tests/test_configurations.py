@@ -145,3 +145,9 @@ class TestEdgeTechConfiguration:
             config = EdgeTechConfiguration(api_base_url=base_url)
             assert config.v1_url == expected_v1_url
             assert config.database_dump_url == f"{expected_v1_url}/database-dump/tasks"
+
+
+def test_type_description_defaults_to_the_portal_text():
+    from app import settings
+
+    assert settings.INTEGRATION_TYPE_DESCRIPTION == "Ropeless fishing gear locations and haul status from EdgeTech."

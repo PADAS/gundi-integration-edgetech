@@ -13,7 +13,7 @@ from app.actions import (
     ExecutableActionMixin,
     InternalActionConfiguration,
 )
-from app.settings import INTEGRATION_TYPE_SLUG, INTEGRATION_SERVICE_URL
+from app.settings import INTEGRATION_TYPE_SLUG, INTEGRATION_TYPE_DESCRIPTION, INTEGRATION_SERVICE_URL
 from .core import ActionTypeEnum
 from app.webhooks.core import get_webhook_handler, GenericJsonTransformConfig
 
@@ -33,7 +33,7 @@ async def register_integration_in_gundi(gundi_client, type_slug=None, service_ur
     data = {
         "name": integration_type_name,
         "value": integration_type_slug,
-        "description": f"Default type for integrations with {integration_type_name}",
+        "description": INTEGRATION_TYPE_DESCRIPTION or f"Default type for integrations with {integration_type_name}",
     }
     if integration_service_url := service_url or INTEGRATION_SERVICE_URL:
         logger.info(
