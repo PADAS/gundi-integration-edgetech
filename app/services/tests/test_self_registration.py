@@ -14,6 +14,36 @@ def no_type_description_setting(mocker):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "configured, expected",
+    [
+        ("Ropeless fishing gear locations and haul status from EdgeTech.", "Ropeless fishing gear locations and haul status from EdgeTech."),
+        ("A custom description", "A custom description"),
+        ("", "Default type for integrations with X Tracker"),
+        (None, "Default type for integrations with X Tracker"),
+    ],
+)
+async def test_register_integration_sends_type_description(
+    mocker,
+    mock_gundi_client_v2,
+    mock_action_handlers,
+    mock_get_webhook_handler_for_fixed_json_payload,
+    configured,
+    expected,
+):
+    mocker.patch("app.services.self_registration.INTEGRATION_TYPE_DESCRIPTION", configured)
+    mocker.patch("app.services.self_registration.INTEGRATION_TYPE_SLUG", "x_tracker")
+    mocker.patch("app.services.self_registration.action_handlers", mock_action_handlers)
+    mocker.patch(
+        "app.services.self_registration.get_webhook_handler",
+        mock_get_webhook_handler_for_fixed_json_payload,
+    )
+    await register_integration_in_gundi(gundi_client=mock_gundi_client_v2)
+    payload = mock_gundi_client_v2.register_integration_type.call_args.args[0]
+    assert payload["description"] == expected
+
+
+@pytest.mark.asyncio
 async def test_register_integration_with_slug_setting(
     mocker,
     mock_gundi_client_v2,
